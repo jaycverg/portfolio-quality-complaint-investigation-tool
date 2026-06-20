@@ -4,6 +4,24 @@ A QMS-style workbench for handling product quality complaints end to end: triage
 
 Built as a self-contained Next.js demo: `npm install` → `db:push` → `db:seed` → `dev`. **No Docker, no external services, no API keys required.**
 
+## Screenshots
+
+**Dashboard** — open volume, breached SLAs, monthly throughput, and complaints needing attention.
+
+![Quality dashboard](docs/01-dashboard.png)
+
+**Complaint queue** — severity/status pills and a live SLA countdown, filterable.
+
+![Complaint queue](docs/02-queue.png)
+
+**Complaint detail** — the full lifecycle workbench (Details / Triage / Investigation / CAPA / Response / Audit).
+
+![Complaint detail](docs/03-detail.png)
+
+**Investigation** — the 5-Whys ladder and fishbone (Ishikawa 6M) root-cause analysis.
+
+![Root-cause investigation](docs/04-investigation-tab.png)
+
 ## Features
 
 - **Complaint queue** — Filterable table with severity/status pills and live **SLA countdown** ("3 days left" / "2 days overdue" / "SLA met"). StatCards summarize open volume, breached SLAs, monthly throughput, and average resolution time.
