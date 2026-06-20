@@ -1,0 +1,78 @@
+// Quality Complaint Investigation & Response Tool — data model.
+//
+// SQLite has no native enums; status/severity/etc. are stored as String and
+// validated through TS unions + zod (see src/lib/complaint.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Complaint {
+  id          String   @id @default(cuid())
+  ref         String   @unique // e.g. "QC-2026-0001"
+  customer    String
+  product     String
+  description String
+  severity    String // Critical | Major | Minor
+  status      String // OPEN | TRIAGED | INVESTIGATING | ACTION_PLAN | RESPONDED | CLOSED | REOPENED
+
+  // Root-cause investigation
+  fishbone    String? // Man | Machine | Method | Material | Measurement | Environment
+  rootCause   String? // final root-cause statement
+
+  // Customer response letter (drafted / sent)
+  responseLetter String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  slaDueAt  DateTime
+  closedAt  DateTime?
+
+  whys     Why[]
+  actions  CapaAction[]
+  audit    AuditEntry[]
+
+  @@index([status])
+  @@index([severity])
+}
+
+model Why {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  order       Int // 1..5
+  text        String
+
+  @@index([complaintId])
+}
+
+model CapaAction {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  type        String // corrective | preventive
+  description String
+  owner       String
+  status      String // open | in_progress | done
+  dueDate     DateTime
+  createdAt   DateTime  @default(now())
+
+  @@index([complaintId])
+}
+
+model AuditEntry {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  at          DateTime  @default(now())
+  actor       String
+  action      String
+  detail      String
+
+  @@index([complaintId])
+}
